@@ -36,7 +36,7 @@ jobs:
       is_main: ${{ steps.is_main_root.outputs.test }}
     runs-on: ubuntu-latest
     steps:
-      - if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'commonhaus/automation'
+      - if: github.ref == 'refs/heads/main' && github.repository == 'commonhaus/automation'
         id: is_main_root
         run: echo "test=true" >> "$GITHUB_OUTPUT"
 
