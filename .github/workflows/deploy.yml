@@ -17,19 +17,26 @@ jobs:
     steps:
       - name: Set up SSH
         run: |
-          mkdir -p ~/.ssh/
-          ssh-keyscan -p ${SSH_PORT} ${SSH_HOST} > ~/.ssh/known_hosts
-          echo "${SSH_PRIVATE_KEY}" > ~/.ssh/id_ed25519
-          sudo chmod 600 ~/.ssh/id_ed25519
+          mkdir -p "${HOME}/.ssh"
+          chmod 700 "${HOME}/.ssh"
+          printf '%s\n' "${SSH_KNOWN_HOSTS:?SSH_KNOWN_HOSTS is required}" > "${HOME}/.ssh/known_hosts"
+          printf '%s\n' "${SSH_PRIVATE_KEY:?SSH_PRIVATE_KEY is required}" > "${HOME}/.ssh/id_ed25519"
+          chmod 600 "${HOME}/.ssh/id_ed25519" "${HOME}/.ssh/known_hosts"
         shell: bash
         env:
-          SSH_HOST: ${{secrets.SSH_HOST}}
-          SSH_PORT: ${{secrets.SSH_PORT}}
           SSH_PRIVATE_KEY: ${{secrets.SSH_PRIVATE_KEY}}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
 
       - name: Update CF Bot
         run: |
-          ssh -p ${SSH_PORT} ${SSH_USER}@${SSH_HOST} "${SSH_BOT_UPDATE}"
+          ssh \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -i "${HOME}/.ssh/id_ed25519" \
+            -p "${SSH_PORT}" \
+            "${SSH_USER}@${SSH_HOST}" \
+            "${SSH_BOT_UPDATE}"
         shell: bash
         env:
           SSH_USER: ${{secrets.SSH_USER}}
